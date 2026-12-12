@@ -86,7 +86,8 @@ class Survival(Pong):
     OBSTACLE_MARGIN_Y = 200
     WARNING_BLINK_MS = 150   #: blink period of the ball about to turn red
     COMBO_LOST_MS = 700      #: how long the multiplier shows in red after a drop
-
+    HUD_ROWS = {"label": 0.2, "hearts": 0.33, "points": 0.7}
+    
     # ------------------------------------------------------------------
     # Setup
     # ------------------------------------------------------------------
@@ -99,6 +100,8 @@ class Survival(Pong):
             pos=(cx, cy + 100), text=t("game.continue"),
             font_config=(self.font_path, FONTS.MEDIUM), action=self._end_match,
             hover_color=yellow, audio=self.audio)]
+
+        self._tilted_cache = {}   # the tilted multiplier, by (text, lost)
 
         # The red ball: the same sprite, tinted
         self.red_ball_image = self.images["ball"].copy()
@@ -321,7 +324,7 @@ class Survival(Pong):
     # ------------------------------------------------------------------
     def _draw_overlay(self, screen):
         """Game over: final score and time survived."""
-        screen.blit(self.overlay_backdrop, (0, 0))
+        self._dim_field(screen)
         cx, cy = self.hud_pos["center"]
         title = self.overlay_titles[self.match_state]
         screen.blit(title, title.get_rect(center=(cx, cy - 40)))
@@ -336,25 +339,26 @@ class Survival(Pong):
         seconds = int(self.elapsed)
         return f"{seconds // 60:02d}:{seconds % 60:02d}"
 
-    def _draw_hud(self, screen):
-        """Hearts, points, the combo multiplier and the time survived."""
-        white = UI.COLORS["WHITE"]
-        hx, hy = self.hud_pos["hearts"]
-        spacing = self.HEART_SIZE + 6
-        for i in range(self.lives_start):
-            screen.blit(self._heart_image(i), (hx + i * spacing, hy))
+    COMBO_TILT = 12   #: degrees the multiplier is tilted, like a sticker
 
-        points = self._text("points", f"{self.points:04d}", self.font_hud, white)
-        screen.blit(points, points.get_rect(midleft=self.hud_pos["points"]))
+    def _draw_hud(self, screen):
+        """Hearts and points on the left, the multiplier next to the points,
+        and the time survived in the middle."""
+        points = self._draw_hud_column(screen, None)
 
         combo_lost = pygame.time.get_ticks() < self.combo_lost_until
         color = self.RED if combo_lost else UI.COLORS["YELLOW"]
-        combo = self._text(f"combo_{combo_lost}", f"x{multiplier(self.streak)}",
-                           self.font_score, color)
-        screen.blit(combo, combo.get_rect(center=self.hud_pos["score"]))
+        text = f"x{multiplier(self.streak)}"
+        key = (text, combo_lost)
+        combo = self._tilted_cache.get(key)
+        if combo is None:
+            combo = pygame.transform.rotate(self.font_hud.render(text, True, color),
+                                            self.COMBO_TILT)
+            self._tilted_cache[key] = combo
+        screen.blit(combo, combo.get_rect(midleft=(points.right + 16, points.centery - 4)))
 
-        clock = self._text("time", self._time_text(), self.font_hud, white)
-        screen.blit(clock, clock.get_rect(midleft=self.hud_pos["level_label"]))
+        clock = self._text("time", self._time_text(), self.font_score, UI.COLORS["WHITE"])
+        screen.blit(clock, clock.get_rect(center=self.hud_pos["score"]))
 
         for button in self.hud_buttons:
             button.draw(screen)

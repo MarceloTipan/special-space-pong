@@ -18,12 +18,12 @@ SETTINGS_FILE = PATHS.SETTINGS_FILE
 
 #: Default values; this dict also defines which keys are valid.
 DEFAULTS = {
-    "volume": 0.8,
+    "volume": 0.5,                  # 0.0 .. 1.0
     "language": "es",
     "fullscreen": False,
     "difficulty": "normal",
-    "control": "camera",        # camera | mouse | keyboard
-    "camera_invert": False,     # for cameras whose driver already mirrors the image
+    "control": "mouse",             # camera | mouse | keyboard
+    "camera_invert": False,         # for cameras whose driver already mirrors the image
 }
 
 _data = dict(DEFAULTS)

@@ -49,6 +49,9 @@ class PathConfig:
     ICON_TROPHY = IMAGE_DIR / "icon" / "trophy.png"
     ICON_CREDITS = IMAGE_DIR / "icon" / "credits.png"
     ICON_SETTINGS = IMAGE_DIR / "icon" / "settings.png"
+    ICON_PAUSE = IMAGE_DIR / "icon" / "pause.png"
+    ICON_PLAY = IMAGE_DIR / "icon" / "play.png"
+    ICON_HOME = IMAGE_DIR / "icon" / "home.png"
 
     #: Sound files
     MUSIC_PATH_MENU = SOUND_DIR / "menu" / "menu_song.ogg"

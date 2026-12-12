@@ -31,7 +31,8 @@
         { "i18n": "credits.roles.thanks", "title": true },
         { "i18n": "credits.thanks_text" },
         "",
-        "github.com/MarceloTipan",
+        "",
+        "— github.com/MarceloTipan —",
         "v1.0.0"
     ]
 }

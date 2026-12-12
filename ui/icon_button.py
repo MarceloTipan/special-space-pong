@@ -15,12 +15,12 @@ class IconButton:
     """Square icon button with an image, or a drawn placeholder."""
 
     #: Placeholder shapes available when no image is provided.
-    ICONS = ("gear", "info", "trophy", "question")
+    ICONS = ("gear", "info", "trophy", "question", "home")
 
     def __init__(self, pos, action, size=48, image_path=None, icon="gear",
                  color=UI.COLORS["DARK_GRAY"], 
                  hover_color=UI.COLORS["WHITE"], 
-                 audio=None):
+                 audio=None, touch_padding=0):
         """Create an icon button.
 
         Args:
@@ -28,7 +28,9 @@ class IconButton:
             action: Callback run on click.
             size: Side of the clickable area, in pixels.
             image_path: Icon image path; falls back to a placeholder if absent.
-            icon: Placeholder shape: gear, info, trophy or question.
+            icon: Placeholder shape: gear, info, trophy, question or home.
+            touch_padding: Extra invisible margin around the icon that also
+                counts as a click, so it is easy to hit with a finger.
         """
         self.icon = icon if icon in self.ICONS else "gear"
         self.pos = pos
@@ -50,9 +52,10 @@ class IconButton:
 
         self.rect = pygame.Rect(0, 0, size, size)
         self.rect.center = pos
+        self.hit_rect = self.rect.inflate(touch_padding * 2, touch_padding * 2)
 
     def update(self, mouse_pos, clicked):
-        self.hovered = self.rect.collidepoint(mouse_pos)
+        self.hovered = self.hit_rect.collidepoint(mouse_pos)
         # Play the hover sound only when ENTERING the button, not every frame
         if self.hovered and not self._was_hovered and self.audio:
             self.audio.play_hover()
@@ -81,6 +84,7 @@ class IconButton:
             "info": self._draw_info,
             "trophy": self._draw_trophy,
             "question": self._draw_question,
+            "home": self._draw_home,
         }[self.icon](screen, color)
 
     def _glyph(self, screen, color, char):
@@ -125,3 +129,16 @@ class IconButton:
             pygame.draw.line(screen, color, (x1, y1), (x2, y2), 6)
         pygame.draw.circle(screen, color, (cx, cy), outer, 6)
         pygame.draw.circle(screen, color, (cx, cy), outer // 3, 4)
+
+    def _draw_home(self, screen, color):
+        """A small house: roof and walls with a door."""
+        cx, cy = self.pos
+        s = self.size
+        roof = [(cx - s * 0.38, cy - s * 0.02), (cx, cy - s * 0.38), (cx + s * 0.38, cy - s * 0.02)]
+        pygame.draw.lines(screen, color, False, roof, 4)
+        walls = pygame.Rect(0, 0, int(s * 0.52), int(s * 0.36))
+        walls.midtop = (cx, int(cy - s * 0.06))
+        pygame.draw.rect(screen, color, walls, 4)
+        door = pygame.Rect(0, 0, int(s * 0.14), int(s * 0.2))
+        door.midbottom = walls.midbottom
+        pygame.draw.rect(screen, color, door)

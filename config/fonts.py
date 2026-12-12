@@ -4,6 +4,7 @@ class FontConfig:
     """Centralized font configuration"""
     
     # Font size
+    ULTRA_SMALL = 6
     VERY_SMALL = 10
     SMALL = 18
     MEDIUM = 22
