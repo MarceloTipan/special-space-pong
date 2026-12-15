@@ -1,6 +1,7 @@
 """Tests for persistent storage: files on desktop, localStorage in the browser."""
 
 import platform
+import sys
 
 import pytest
 
@@ -50,3 +51,13 @@ def test_in_the_browser_documents_go_to_local_storage(tmp_path, browser):
 
 def test_in_the_browser_a_missing_document_gives_the_default(tmp_path, browser):
     assert storage.load(tmp_path / "highscores.json", {}) == {}
+
+
+def test_the_packaged_game_saves_in_the_user_data_folder(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setenv("APPDATA", str(tmp_path / "AppData"))
+    game_folder = tmp_path / "SpecialSpacePong" / "_internal"
+    storage.save(game_folder / "highscores.json", {"campaign": []})
+    assert not (game_folder / "highscores.json").exists()
+    assert (tmp_path / "AppData" / "SpecialSpacePong" / "highscores.json").exists()
+    assert storage.load(game_folder / "highscores.json", None) == {"campaign": []}

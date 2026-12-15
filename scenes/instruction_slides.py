@@ -11,6 +11,7 @@ import random
 
 import pygame
 
+from game.pong import Pong
 from utils.i18n import t
 from utils.text import wrap_text
 from config import FONTS, PATHS, UI
@@ -23,19 +24,22 @@ SPRITE_SCALE = 0.75  #: demo sprites are smaller than in the game
 
 
 def _load_sprites():
-    def load(path, scale=SPRITE_SCALE):
+    def load(path, game_size, smooth=False):
+        """The sprite at its in-game size, times SPRITE_SCALE."""
         image = pygame.image.load(str(path)).convert_alpha()
-        size = (max(1, int(image.get_width() * scale)), max(1, int(image.get_height() * scale)))
-        return pygame.transform.scale(image, size)
+        image = image.subsurface(image.get_bounding_rect()).copy()   # drop transparent margins
+        size = (max(1, int(game_size[0] * SPRITE_SCALE)), max(1, int(game_size[1] * SPRITE_SCALE)))
+        resize = pygame.transform.smoothscale if smooth else pygame.transform.scale
+        return resize(image, size)
 
-    ball = load(PATHS.IMAGE_PATH_BALL)
+    ball = load(PATHS.IMAGE_PATH_BALL, Pong.BALL_SIZE, smooth=True)
     red_ball = ball.copy()
     red_ball.fill((*RED, 255), special_flags=pygame.BLEND_RGBA_MULT)
     return {
         "ball": ball,
         "red_ball": red_ball,
-        "paddle": load(PATHS.IMAGE_PATH_PADDLE),
-        "paddle_top": load(PATHS.IMAGE_PATH_PADDLE_TOP),
+        "paddle": load(PATHS.IMAGE_PATH_PADDLE, Pong.PADDLE_SIZE),
+        "paddle_top": load(PATHS.IMAGE_PATH_PADDLE_TOP, Pong.PADDLE_SIZE),
     }
 
 

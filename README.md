@@ -31,6 +31,18 @@ cloudflared tunnel --url http://127.0.0.1:8080
 
 ngrok http 8080 (error)
 
+# Generar el .exe
+# ...Actions/CI/CD/Run Workflow btn/main
+
+# generar release
+
+git checkout main
+git pull
+git tag v1.0.0
+git push origin v1.0.0
+# Note
+# v1.1.0 (funciones nuevas) o v1.0.1 (solo arreglos)
+
 # test
 
 python -m pytest

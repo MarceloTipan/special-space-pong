@@ -35,10 +35,10 @@ class PathConfig:
     IMAGE_PATH_INSTRUCTIONS = IMAGE_DIR / "background" / "black_background.png"
     IMAGE_PATH_HIGHSCORES = IMAGE_DIR / "background" / "black_background.png"
 
-    IMAGE_PATH_ICON = IMAGE_DIR / "game" / "pelota.png"
+    IMAGE_PATH_ICON = IMAGE_DIR / "game" / "logo.png"
     IMAGE_PATH_BALL = IMAGE_DIR / "game" / "pelota.png"
-    IMAGE_PATH_PADDLE_TOP = IMAGE_DIR / "game" / "raqueta_0.png"
-    IMAGE_PATH_PADDLE = IMAGE_DIR / "game" / "raqueta_0.png"
+    IMAGE_PATH_PADDLE_TOP = IMAGE_DIR / "game" / "player_2.png"
+    IMAGE_PATH_PADDLE = IMAGE_DIR / "game" / "player.png"
     IMAGE_PATH_ASTEROID = IMAGE_DIR / "game" / "asteroid.png"
 
     IMAGE_PATH_HEART = IMAGE_DIR / "HUD" / "heart.png"
@@ -49,6 +49,9 @@ class PathConfig:
     ICON_TROPHY = IMAGE_DIR / "icon" / "trophy.png"
     ICON_CREDITS = IMAGE_DIR / "icon" / "credits.png"
     ICON_SETTINGS = IMAGE_DIR / "icon" / "settings.png"
+    ICON_PAUSE = IMAGE_DIR / "icon" / "pause.png"
+    ICON_PLAY = IMAGE_DIR / "icon" / "play.png"
+    ICON_HOME = IMAGE_DIR / "icon" / "home.png"
 
     #: Sound files
     MUSIC_PATH_MENU = SOUND_DIR / "menu" / "menu_song.ogg"

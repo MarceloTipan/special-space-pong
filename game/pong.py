@@ -22,7 +22,7 @@ from game.ball import Ball
 from game.enemy import Blocker, Enemy
 from game.obstacle import Obstacle
 from game.starfield import Starfield
-from ui import TextButton
+from ui import IconButton, TextButton
 from ui.pause_button import PauseButton
 from utils import settings
 from utils.i18n import t
@@ -90,18 +90,32 @@ class Pong(Scene):
     CONTROLS = (CONTROL_CAMERA, CONTROL_MOUSE, CONTROL_KEYBOARD)
     PADDLE_KEY_SPEED = 400    #: keyboard paddle speed (px/s)
     PADDLE_MAX_SPEED = 1600   #: speed cap when following the mouse or the hand (px/s)
+    PADDLE_SIZE = (102, 12)   #: size of the paddles in the game, whatever the image size
+    PADDLE_INSET = 30   #: distance from each paddle to its end of the field (px)
     #: How fast the paddle catches up with its target (1/s). The hand gets a
     #: softer follow because its detection is noisier than the mouse.
     FOLLOW_RATE = {CONTROL_MOUSE: 30.0, CONTROL_CAMERA: 14.0}
     PREVIEW_SIZE = (192, 144)   #: camera preview on the pause screen
 
-    # --- HUD ---
-    HUD_CENTER_Y = 30
-    HEART_SIZE = 32
+    # --- HUD: the band above the field ---
+    #: Left column, top to bottom: level, hearts, points. Heights are shares
+    #: of the band (FIELD_TOP), so the rows follow if the field moves.
+    HUD_ROWS = {"label": 0.2, "hearts": 0.5, "points": 0.82}
+    HUD_MARGIN_X = 18
+    HUD_CENTER_Y = 50        #: score in the middle, buttons on the right
+    HEART_SIZE = 28          #: bigger hearts need a taller band (FIELD_TOP)
+    HEART_GAP = 6
+    HUD_BUTTON_SIZE = 60
+    HUD_BUTTON_GAP = 24      #: space between the pause and home buttons
+    #: Invisible margin around the HUD buttons that also counts as a tap:
+    #: on a phone the finger covers more than the icon
+    TOUCH_PADDING = 18
+    DIM_ALPHA = 170          #: darkness of the layer behind pause and result texts
     HEART_BLINK_MS = 720
     HEART_BLINK_INTERVAL = 120
     BALL_BLINK_MS = 100      #: blink period of a ball waiting to be served
     TITLE_MAX_WIDTH = int(GAME.SCREEN_WIDTH * 0.9)   #: big titles shrink to fit this
+    BALL_SIZE = (28, 28)   #: size of the ball in the game, whatever the image size
 
     # ------------------------------------------------------------------
     # Loading (consumed step by step by LoadingScreen)
@@ -122,18 +136,25 @@ class Pong(Scene):
         def load(path):
             return pygame.image.load(path).convert_alpha()
 
+        def fit(path, size, smooth=False):
+            """Load an image, drop its transparent margins and resize it."""
+            image = load(path)
+            image = image.subsurface(image.get_bounding_rect()).copy()
+            resize = pygame.transform.smoothscale if smooth else pygame.transform.scale
+            return resize(image, size)
+
         heart_size = (cls.HEART_SIZE, cls.HEART_SIZE)
-        paddle_top = load(PATHS.IMAGE_PATH_PADDLE_TOP)
+        paddle_top = fit(PATHS.IMAGE_PATH_PADDLE_TOP, cls.PADDLE_SIZE)
         blocker_size = (int(paddle_top.get_width() * cls.BLOCKER_WIDTH_SCALE),
                         paddle_top.get_height())
         return {
             "background": pygame.transform.scale(
                 pygame.image.load(PATHS.IMAGE_PATH_GAME).convert(), GAME.SCREEN_SIZE),
-            "ball": load(PATHS.IMAGE_PATH_BALL),
+            "ball": fit(PATHS.IMAGE_PATH_BALL, cls.BALL_SIZE, smooth=True),
             "paddle_top": paddle_top,
             # Plain (nearest-neighbor) scaling keeps the pixel art crisp
             "blocker": pygame.transform.scale(paddle_top, blocker_size),
-            "paddle": load(PATHS.IMAGE_PATH_PADDLE),
+            "paddle": fit(PATHS.IMAGE_PATH_PADDLE, cls.PADDLE_SIZE),
             "heart": pygame.transform.smoothscale(load(PATHS.IMAGE_PATH_HEART), heart_size),
             "heart_empty": pygame.transform.smoothscale(
                 load(PATHS.IMAGE_PATH_HEART_EMPTY), heart_size),
@@ -213,11 +234,11 @@ class Pong(Scene):
         self.paddle_w = self.images["paddle"].get_width()
         self.enemy_w = self.images["paddle_top"].get_width()
 
-        self.paddle_y = self.FIELD_BOTTOM - self.images["paddle"].get_height() - 10
+        self.paddle_y = self.FIELD_BOTTOM - self.images["paddle"].get_height() - self.PADDLE_INSET
         self.paddle_min_x = self.FIELD_LEFT
         self.paddle_max_x = self.FIELD_RIGHT - self.paddle_w
 
-        self.enemy_y = self.FIELD_TOP + 5
+        self.enemy_y = self.FIELD_TOP + self.PADDLE_INSET
         self.enemy_bottom = self.enemy_y + self.images["paddle_top"].get_height()
         self.enemy = Enemy(x=0, face_y=self.enemy_bottom, width=self.enemy_w,
                            left=self.FIELD_LEFT, right=self.FIELD_RIGHT)
@@ -228,8 +249,9 @@ class Pong(Scene):
     def _setup_hud(self):
         """Fonts, pre-rendered texts, HUD positions and buttons."""
         self.font_path = str(PATHS.FONT_PATH_ARCADE)
-        self.font_hint = pygame.font.Font(self.font_path, FONTS.SMALL)
+        self.font_hint = pygame.font.Font(self.font_path, FONTS.VERY_SMALL)
         self.font_hud = pygame.font.Font(self.font_path, FONTS.MEDIUM)
+        self.font_label = pygame.font.Font(self.font_path, FONTS.SMALL)
         self.font_score = pygame.font.Font(self.font_path, FONTS.LARGE)
 
         yellow, white, gray = UI.COLORS["YELLOW"], UI.COLORS["WHITE"], UI.COLORS["GRAY"]
@@ -247,36 +269,44 @@ class Pong(Scene):
         }
         self.text_secret_unlocked = self._note(t("game.secret_unlocked"), white)
         self.text_secret_hint = self._note(t("game.secret_hint"), gray)
-        self.label_level = self.font_hud.render(t("game.hud_level"), True, white)
 
-        self.overlay_backdrop = pygame.Surface(GAME.SCREEN_SIZE)
-        self.overlay_backdrop.set_alpha(160)
-        self.overlay_backdrop.fill((0, 0, 0))
+        # Dark layer over the field (not the HUD) so texts on top read well
+        self.field_area = pygame.Rect(0, self.FIELD_TOP - 5, GAME.SCREEN_WIDTH,
+                                      GAME.SCREEN_HEIGHT - self.FIELD_TOP)
+        self.field_dim = pygame.Surface(self.field_area.size)
+        self.field_dim.fill((0, 0, 0))
 
         w = GAME.SCREEN_WIDTH
+        row_y = {row: int(self.FIELD_TOP * share) for row, share in self.HUD_ROWS.items()}
+        home_x = w - self.HUD_MARGIN_X - self.HUD_BUTTON_SIZE // 2
+        pause_x = home_x - self.HUD_BUTTON_SIZE - self.HUD_BUTTON_GAP
         self.hud_pos = {
-            "hearts": (int(w * 0.16), self.HUD_CENTER_Y - self.HEART_SIZE // 2),
-            "points": (int(w * 0.31), self.HUD_CENTER_Y),
+            "label": (self.HUD_MARGIN_X, row_y["label"]),
+            "hearts": (self.HUD_MARGIN_X, row_y["hearts"] - self.HEART_SIZE // 2),
+            "points": (self.HUD_MARGIN_X, row_y["points"]),
             "score": (w // 2, self.HUD_CENTER_Y),
-            "level_label": (int(w * 0.61), self.HUD_CENTER_Y),
-            "level_value": (int(w * 0.68), self.HUD_CENTER_Y),
+            "pause": (pause_x, self.HUD_CENTER_Y),
+            "home": (home_x, self.HUD_CENTER_Y),
             "center": (w // 2, GAME.SCREEN_HEIGHT // 2 - 40),
         }
 
+        # Pause and home: your images if config/paths.py names them
+        # (ICON_PAUSE, ICON_PLAY, ICON_HOME), drawn icons otherwise
         self.hud_buttons = [
             PauseButton(
-                pos=(int(w * 0.79), self.HUD_CENTER_Y), size=36,
+                pos=self.hud_pos["pause"], size=self.HUD_BUTTON_SIZE,
                 action=self._toggle_pause,
                 is_paused=lambda: self.paused,
-                audio=self.audio),
-            TextButton(
-                pos=(int(w * 0.90), self.HUD_CENTER_Y),
-                text=t("menu.exit"),
-                font_config=(self.font_path, FONTS.MEDIUM),
+                audio=self.audio,
+                pause_image_path=getattr(PATHS, "ICON_PAUSE", None),
+                play_image_path=getattr(PATHS, "ICON_PLAY", None),
+                touch_padding=self.TOUCH_PADDING),
+            IconButton(
+                pos=self.hud_pos["home"], size=self.HUD_BUTTON_SIZE,
                 action=self._end_match,
-                base_color=gray,
-                hover_color=white,
-                audio=self.audio),
+                image_path=getattr(PATHS, "ICON_HOME", None), icon="home",
+                color=yellow, hover_color=white,
+                audio=self.audio, touch_padding=self.TOUCH_PADDING),
         ]
 
         cx, cy = self.hud_pos["center"]
@@ -703,8 +733,15 @@ class Pong(Scene):
         elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
             mouse_pos = pygame.mouse.get_pos()
             clicked = event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
-            for button in (*self.hud_buttons, *self.overlay_buttons.get(self.match_state, ())):
+            buttons = (*self.hud_buttons, *self.overlay_buttons.get(self.match_state, ()))
+            for button in buttons:
                 button.update(mouse_pos, clicked)
+            # On a phone there is no SPACE: tapping the field resumes a paused
+            # game (result screens keep their own buttons)
+            if (clicked and self.paused and self.match_state == self.PLAYING
+                    and mouse_pos[1] > self.FIELD_TOP
+                    and not any(getattr(b, "hovered", False) for b in buttons)):
+                self._toggle_pause()
 
     def on_update(self):
         self._update_cursor()
@@ -747,7 +784,7 @@ class Pong(Scene):
             self._draw_pause(screen)
         elif self.banner_time > 0:
             fade = min(1.0, self.banner_time / self.BANNER_FADE)
-            self._draw_banner(screen, int(255 * fade))
+            self._draw_banner(screen, int(255 * fade), backdrop=True)
 
     # ------------------------------------------------------------------
     # Drawing
@@ -792,21 +829,38 @@ class Pong(Scene):
         pygame.draw.rect(screen, tuple(c // 4 for c in neon), obstacle.rect, border_radius=6)
         pygame.draw.rect(screen, neon, obstacle.rect, width=3, border_radius=6)
 
-    def _draw_banner(self, screen, alpha=255):
-        """The level's number and name, centered."""
+    def _dim_field(self, screen, alpha=None):
+        """Darken the field (not the HUD), so the texts drawn next read well."""
+        self.field_dim.set_alpha(self.DIM_ALPHA if alpha is None else alpha)
+        screen.blit(self.field_dim, self.field_area)
+
+    def _draw_banner(self, screen, alpha=255, backdrop=False):
+        """The level's number and name, centered.
+
+        Args:
+            backdrop: Draw a dark band behind it. Used while the game already
+                runs, where darkening the whole field would hide the play.
+        """
         cx, cy = self.hud_pos["center"]
-        for surface, y in ((self.banner_title, cy - 40), (self.banner_name, cy + 20)):
+        if backdrop:
+            band_h = self.banner_title.get_height() + self.banner_name.get_height() + 70
+            band = pygame.Surface((self.FIELD_RIGHT - self.FIELD_LEFT, band_h))
+            band.set_alpha(int(self.DIM_ALPHA * alpha / 255))
+            screen.blit(band, band.get_rect(center=(cx, cy - 42)))
+        for surface, y in ((self.banner_title, cy - 80), (self.banner_name, cy - 5)):
             surface.set_alpha(alpha)
             screen.blit(surface, surface.get_rect(center=(cx, y)))
 
     def _draw_pause(self, screen):
+        self._dim_field(screen)
         cx, cy = self.hud_pos["center"]
         if self.banner_time > 0:
             self._draw_banner(screen)   # the level hasn't started yet: show which one
         else:
             screen.blit(self.text_pause, self.text_pause.get_rect(center=(cx, cy)))
-        screen.blit(self.text_pause_hint, self.text_pause_hint.get_rect(center=(cx, cy + 70)))
-        screen.blit(self.text_control, self.text_control.get_rect(center=(cx, cy + 105)))
+            
+        screen.blit(self.text_pause_hint, self.text_pause_hint.get_rect(center=(cx, cy + 115)))
+        screen.blit(self.text_control, self.text_control.get_rect(center=(cx, cy + 140)))
         if self.control == self.CONTROL_CAMERA:
             self._draw_camera_preview(screen, (cx, cy + 230))
 
@@ -836,8 +890,8 @@ class Pong(Scene):
             pygame.draw.line(screen, yellow, (x, rect.top), (x, rect.bottom), 3)
 
     def _draw_overlay(self, screen):
-        """Result screen: dimmed backdrop, title, final score, buttons and a note."""
-        screen.blit(self.overlay_backdrop, (0, 0))
+        """Result screen: dimmed field, title, final score, buttons and a note."""
+        self._dim_field(screen)
         cx, cy = self.hud_pos["center"]
 
         title = self.overlay_titles[self.match_state]
@@ -866,27 +920,33 @@ class Pong(Scene):
             return self.images["heart"] if phase % 2 else self.images["heart_empty"]
         return self.images["heart"] if index < self.lives else self.images["heart_empty"]
 
-    def _draw_hud(self, screen):
+    def _draw_hud_column(self, screen, label):
+        """Left column of the HUD: a label, the hearts and the points.
+
+        Returns:
+            The points' rect, so a subclass can place something next to them.
+        """
         white = UI.COLORS["WHITE"]
-        red = UI.COLORS.get("RED", (200, 40, 40))
+        if label:
+            text = self._text("label", label, self.font_label, white)
+            screen.blit(text, text.get_rect(midleft=self.hud_pos["label"]))
 
         hx, hy = self.hud_pos["hearts"]
-        spacing = self.HEART_SIZE + 6
         for i in range(self.lives_start):
-            screen.blit(self._heart_image(i), (hx + i * spacing, hy))
+            screen.blit(self._heart_image(i), (hx + i * (self.HEART_SIZE + self.HEART_GAP), hy))
 
         points = self._text("points", f"{self.points:04d}", self.font_hud, white)
-        screen.blit(points, points.get_rect(midleft=self.hud_pos["points"]))
+        rect = points.get_rect(midleft=self.hud_pos["points"])
+        screen.blit(points, rect)
+        return rect
+
+    def _draw_hud(self, screen):
+        value = "??" if self.level == levels.SECRET_LEVEL else f"{self.level:02d}"
+        self._draw_hud_column(screen, f"{t('game.hud_level')} {value}")
 
         score = self._text("score", f"{self.goals_player}  |  {self.goals_enemy}",
-                           self.font_score, red)
+                           self.font_score, UI.COLORS["WHITE"])
         screen.blit(score, score.get_rect(center=self.hud_pos["score"]))
-
-        screen.blit(self.label_level,
-                    self.label_level.get_rect(midleft=self.hud_pos["level_label"]))
-        value = "??" if self.level == levels.SECRET_LEVEL else f"{self.level:02d}"
-        level = self._text("level", value, self.font_hud, white)
-        screen.blit(level, level.get_rect(midleft=self.hud_pos["level_value"]))
 
         for button in self.hud_buttons:
             button.draw(screen)

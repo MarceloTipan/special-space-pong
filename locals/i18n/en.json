@@ -1,27 +1,27 @@
 {
   "menu": {
     "start": "PLAY",
-    "how_to_play": "HOW TO PLAY",
+    "how_to_play": "HOW TO PLAY?",
     "about_us": "CREDITS",
     "exit": "EXIT",
     "highscores": "HIGH SCORES"
   },
   "instructions": {
-    "title": "HOW TO PLAY",
-    "campaign_title": "CAMPAIGN",
-    "campaign_text": "Win 5 levels against an opponent. Each one adds something new: asteroids, more balls... and there is a secret level.",
-    "edge_title": "EDGE SHOT",
-    "edge_text": "Hit the ball with the edge of the paddle: it flies off at an angle and faster, and the opponent struggles to return it.",
-    "survival_title": "SURVIVAL",
-    "survival_text": "No opponent: return every ball. Only the red one costs lives, and every so often it passes to another. Chain hits to raise the combo.",
+    "title": "HOW TO PLAY?",
+    "campaign_title": "CAMPAIGN MODE",
+    "campaign_text": "Try to beat the enemy through several levels while the difficulty keeps rising... What's that? There's a secret level?",
+    "edge_title": "STILL CAN'T WIN?",
+    "edge_text": "Try hitting the ball with the edge of the paddle. See? It works!",
+    "survival_title": "SURVIVAL MODE",
+    "survival_text": "Where's the enemy? Never mind, return as many balls as you can, the more the better. If the red one gets past you, you lose. Hey, where did it go?",
     "controls_title": "CONTROLS",
-    "controls_text": "Play with the arrow keys, the mouse or your hand in front of the camera. Choose it in Settings.",
+    "controls_text": "Move the paddle with the keyboard, the mouse or your hand in front of the camera. Sounds fun, right?",
     "keys_title": "KEYS",
-    "keys_text": "Pause whenever you want and go back to the menu at any time.",
+    "keys_text": "Pause the game whenever you want and go back to the menu at any time.",
     "space": "SPACE",
     "key_pause": "PAUSE",
     "key_exit": "EXIT",
-    "goal": "GOAL!"
+    "goal": "Nice Job!"
   },
   "credits": {
     "title": "CREDITS",
@@ -29,33 +29,37 @@
     "roles": {
       "development": "DEVELOPMENT",  "art": "ART",  "music": "MUSIC",
       "sfx": "SOUND EFFECTS",  "fonts": "FONTS",
-      "built_with": "BUILT WITH",  "thanks": "SPECIAL THANKS"
+      "built_with": "BUILT WITH",  "thanks": "♥"
     },
-    "thanks_text": "Thanks for playing!"
+    "thanks_text": "THANKS FOR PLAYING!"
   },
   "game": {
-    "score": "Score: {points}",
+    "score": "Points: {points}",
     "player_wins": "Player {player} wins",
     "paused": "PAUSED",
-    "game_over": "GAME OVER",
-    "hud_points": "SCORE : {points:04d}",
+    "game_over": "YOU LOST",
+    "hud_points": "POINTS : {points:04d}",
     "hud_level": "LEVEL",
-    "level_won": "LEVEL COMPLETE",
+    "level_won": "LEVEL CLEARED",
     "level_lost": "LEVEL FAILED",
     "retry": "RETRY",
     "continue": "CONTINUE",
-    "victory": "VICTORY",
-    "pause_hint": "SPACE TO PLAY",
+    "victory": "YOU WON!",
+
+    "pause_hint": "TAP OR PRESS SPACE TO CONTINUE",
     "control_hint": "CONTROL: {mode}",
-    "no_camera": "NO CAMERA: USE ARROW KEYS",
+
+    "no_camera": "NO CAMERA: USING THE MOUSE",
+
     "level_title": "LEVEL {n}",
-    "secret_level": "SECRET LEVEL",
-    "secret_found": "SECRET!",
-    "secret_unlocked": "YOU UNLOCKED THE SECRET LEVEL",
+
+    "secret_level": "ŁΞѴΞŁ И◊Ҭ Ғ◊ЦИ∂",
+    "secret_found": "YOU WON?!",
+    "secret_unlocked": "THIS IS NEW...",
     "secret_hint": "HINT: WIN IT ALL WITHOUT RETRYING"
   },
   "loading": {
-    "text": "LOADING..."
+    "text": "LOADING . . ."
   },
   "common": {
     "back": "BACK",
@@ -69,24 +73,24 @@
     "language": "LANGUAGE",
     "fullscreen": "FULLSCREEN",
     "difficulty": "DIFFICULTY",
-    "control": "CONTROL", 
-    "camera_invert": "INVERT CAMERA"
+    "control": "CONTROL",
+    "camera_invert": "MIRROR CAMERA"
   },
-  "control":  { 
-    "camera": "CAMERA", 
-    "mouse": "MOUSE", 
-    "keyboard": "KEYBOARD" 
+  "control": {
+    "camera": "CAMERA",
+    "mouse": "MOUSE",
+    "keyboard": "KEYBOARD"
   },
   "highscores": {
     "title": "HIGH SCORES",
-    "empty": "NO RECORDS YET",
+    "empty": "NOTHING HERE YET",
     "level_short": "LV",
     "your_score": "YOUR SCORE: {points}"
   },
   "name_entry": {
     "title": "NEW RECORD",
     "score": "SCORE: {points}",
-    "hint": "TAP THE ARROWS OR USE THE KEYS",
+    "hint": "TAP THE ARROWS OR USE THE KEYBOARD",
     "save": "SAVE"
   },
   "difficulty": {
@@ -95,22 +99,22 @@
     "hard": "HARD"
   },
   "levels": {
-    "warmup": "WARM-UP",
-    "asteroids": "ASTEROIDS",
-    "double": "DOUBLE BALL",
-    "storm": "STORM",
-    "chaos": "TOTAL CHAOS",
-    "secret": "DOUBLE DEFENSE"
+    "warmup": "WELCOME TO SPACE",
+    "asteroids": "WE ALSO HAVE ASTEROIDS",
+    "double": "SEEING DOUBLE",
+    "storm": "A STORM IS COMING",
+    "chaos": "ONLY CHAOS REMAINS",
+    "secret": "ŁΞѴΞŁ И◊Ҭ Ғ◊ЦИ∂"
   },
   "modes": {
-      "title": "GAME MODE",
-      "campaign": "CAMPAIGN",
-      "campaign_hint": "5 LEVELS AGAINST AN OPPONENT",
-      "survival": "SURVIVAL",
-      "survival_hint": "NO OPPONENT: ONLY THE RED BALL COSTS LIVES"
-    },
-    "survival": {
-      "banner_hint": "ONLY THE RED BALL COSTS LIVES",
-      "result": "POINTS {points}   TIME {time}"
-    }
+    "title": "— CHOOSE A GAME MODE —",
+    "campaign": "CLASSIC",
+    "campaign_hint": "TRY TO BEAT THE ENEMY.",
+    "survival": "SURVIVAL",
+    "survival_hint": "RETURN AS MANY BALLS AS YOU CAN. KEEP AN EYE ON THE RED ONE."
+  },
+  "survival": {
+    "banner_hint": "LET'S SEE HOW LONG YOU LAST",
+    "result": "POINTS {points}   TIME {time}"
+  }
 }

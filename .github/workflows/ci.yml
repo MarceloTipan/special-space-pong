@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
 
 env:
-  PYTHON_VERSION: "3.14.6"
+  PYTHON_VERSION: "3.12"
   # pygame without a screen or sound card (GitHub's machines have neither)
   SDL_VIDEODRIVER: dummy
   SDL_AUDIODRIVER: dummy
@@ -63,7 +63,7 @@ jobs:
         with:
           path: build/web
       - name: Upload the itch.io zip
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: special-space-pong-web
           path: build/web.zip
@@ -84,7 +84,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   windows:
     name: Windows build (.exe)
@@ -105,16 +105,18 @@ jobs:
         # at the same relative paths the game looks for them
         shell: pwsh
         run: |
-          $data = @("--add-data", "assets;assets", "--add-data", "locals;locals")
+          $data = @("--add-data", "assets;assets", "--add-data", "utils/locales;utils/locales")
           if (Test-Path credits.json) { $data += @("--add-data", "credits.json;.") }
           if (Test-Path data) { $data += @("--add-data", "data;data") }
+          # Your own icon for the .exe file, if there is one
+          if (Test-Path assets/images/icon.ico) { $data += @("--icon", "assets/images/icon.ico") }
           pyinstaller --noconfirm --windowed --name SpecialSpacePong `
             --collect-submodules scenes --collect-submodules game --collect-submodules ui `
             @data main.py
       - name: Zip it
         run: Compress-Archive -Path dist/SpecialSpacePong -DestinationPath SpecialSpacePong-windows.zip
       - name: Upload the Windows zip
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: special-space-pong-windows
           path: SpecialSpacePong-windows.zip
@@ -127,7 +129,7 @@ jobs:
     permissions:
       contents: write   # to create the release
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           pattern: special-space-pong-*
           path: dist

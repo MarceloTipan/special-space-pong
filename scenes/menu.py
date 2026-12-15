@@ -1,8 +1,9 @@
 """Main menu: the first screen shown at startup.
 
 Background plus navigation buttons. The two primary actions (Play, Exit)
-are large text buttons; the secondary ones (how to play, credits, high
-scores, settings) are a column of icon buttons. All text comes from i18n.
+are large text buttons in the middle; the secondary ones (how to play,
+credits, high scores, settings) are a row of icons at the bottom center,
+big enough to tap on a phone. All text comes from i18n.
 """
 
 import pygame
@@ -19,6 +20,13 @@ from utils.runtime import WEB
 class Menu(Scene):
     """Initial game scene, loaded first on startup."""
 
+    BUTTON_FONT_SIZE = int(FONTS.LARGE * 1.6)   #: Play / Exit
+    BUTTON_GAP = 90           #: vertical distance between Play and Exit
+    ICON_SIZE = 65
+    ICON_SPACING = 90       #: center to center
+    ICON_BOTTOM_MARGIN = 60   #: from the bottom edge to the icons' centers
+    TOUCH_PADDING = 18        #: extra tap area around each icon
+
     def __init__(self, director):
         super().__init__(director)
         director.status = GAME.STATUS_MENU
@@ -30,16 +38,19 @@ class Menu(Scene):
         )
 
         self.audio = director.audio
-        font_config = (str(PATHS.FONT_PATH_ARCADE), FONTS.LARGE)
+        font_config = (str(PATHS.FONT_PATH_ARCADE), self.BUTTON_FONT_SIZE)
 
         # Primary actions as large buttons: (vertical offset, i18n key, action, extra kwargs)
         cx = GAME.SCREEN_WIDTH // 2
         cy = GAME.SCREEN_HEIGHT // 2
         button_defs = [
-            (-20, "menu.start", self._go_to_mode_select, {"hover_color": UI.COLORS["YELLOW"]}),
+            (-self.BUTTON_GAP // 2, "menu.start", self._go_to_mode_select,
+             {"hover_color": UI.COLORS["YELLOW"]}),
         ]
         if not WEB:   # a browser tab can't be closed by the game
-            button_defs.append((30, "menu.exit", director.quit, {}))
+            button_defs.append((self.BUTTON_GAP // 2, "menu.exit", director.quit, {}))
+        else:
+            button_defs[0] = (0, *button_defs[0][1:])   # Play alone: centered
         self.menu_buttons = [
             TextButton(
                 pos=(cx, cy + offset),
@@ -52,21 +63,21 @@ class Menu(Scene):
             for offset, text_key, action, extra in button_defs
         ]
 
-        # Secondary actions: column of icons at the bottom-right
+        # Secondary actions: a row of icons at the bottom center
         icon_defs = [
             ("info", "ICON_INFO", self._go_to_instructions),
             ("question", "ICON_CREDITS", self._go_to_credits),
             ("trophy", "ICON_TROPHY", self._go_to_highscores),
             ("gear", "ICON_SETTINGS", self._go_to_settings),
         ]
-        icon_x = GAME.SCREEN_WIDTH - 45
-        icon_y = GAME.SCREEN_HEIGHT - 45
-        icon_spacing = 45
-        for i, (icon, path_name, action) in enumerate(reversed(icon_defs)):
+        first_x = cx - (len(icon_defs) - 1) * self.ICON_SPACING // 2
+        icon_y = GAME.SCREEN_HEIGHT - self.ICON_BOTTOM_MARGIN
+        for i, (icon, path_name, action) in enumerate(icon_defs):
             self.menu_buttons.append(IconButton(
-                pos=(icon_x, icon_y - i * icon_spacing),
+                pos=(first_x + i * self.ICON_SPACING, icon_y),
                 action=action,
-                size=35,
+                size=self.ICON_SIZE,
+                touch_padding=self.TOUCH_PADDING,
                 icon=icon,
                 image_path=getattr(PATHS, path_name, None),
                 hover_color=UI.COLORS["YELLOW"],
