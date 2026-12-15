@@ -6,10 +6,10 @@ class FontConfig:
     # Font size
     ULTRA_SMALL = 6
     VERY_SMALL = 10
-    SMALL = 18
+    SMALL = 16
     MEDIUM = 22
-    LARGE = 36
-    EXTRA_LARGE = 48
+    LARGE = 35
+    EXTRA_LARGE = 45
     
     # Context-specific settings
     MENU_BUTTON_SIZE = 36

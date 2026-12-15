@@ -90,6 +90,8 @@ class Pong(Scene):
     CONTROLS = (CONTROL_CAMERA, CONTROL_MOUSE, CONTROL_KEYBOARD)
     PADDLE_KEY_SPEED = 400    #: keyboard paddle speed (px/s)
     PADDLE_MAX_SPEED = 1600   #: speed cap when following the mouse or the hand (px/s)
+    PADDLE_SIZE = (102, 12)   #: size of the paddles in the game, whatever the image size
+    PADDLE_INSET = 30   #: distance from each paddle to its end of the field (px)
     #: How fast the paddle catches up with its target (1/s). The hand gets a
     #: softer follow because its detection is noisier than the mouse.
     FOLLOW_RATE = {CONTROL_MOUSE: 30.0, CONTROL_CAMERA: 14.0}
@@ -113,6 +115,7 @@ class Pong(Scene):
     HEART_BLINK_INTERVAL = 120
     BALL_BLINK_MS = 100      #: blink period of a ball waiting to be served
     TITLE_MAX_WIDTH = int(GAME.SCREEN_WIDTH * 0.9)   #: big titles shrink to fit this
+    BALL_SIZE = (28, 28)   #: size of the ball in the game, whatever the image size
 
     # ------------------------------------------------------------------
     # Loading (consumed step by step by LoadingScreen)
@@ -133,18 +136,25 @@ class Pong(Scene):
         def load(path):
             return pygame.image.load(path).convert_alpha()
 
+        def fit(path, size, smooth=False):
+            """Load an image, drop its transparent margins and resize it."""
+            image = load(path)
+            image = image.subsurface(image.get_bounding_rect()).copy()
+            resize = pygame.transform.smoothscale if smooth else pygame.transform.scale
+            return resize(image, size)
+
         heart_size = (cls.HEART_SIZE, cls.HEART_SIZE)
-        paddle_top = load(PATHS.IMAGE_PATH_PADDLE_TOP)
+        paddle_top = fit(PATHS.IMAGE_PATH_PADDLE_TOP, cls.PADDLE_SIZE)
         blocker_size = (int(paddle_top.get_width() * cls.BLOCKER_WIDTH_SCALE),
                         paddle_top.get_height())
         return {
             "background": pygame.transform.scale(
                 pygame.image.load(PATHS.IMAGE_PATH_GAME).convert(), GAME.SCREEN_SIZE),
-            "ball": load(PATHS.IMAGE_PATH_BALL),
+            "ball": fit(PATHS.IMAGE_PATH_BALL, cls.BALL_SIZE, smooth=True),
             "paddle_top": paddle_top,
             # Plain (nearest-neighbor) scaling keeps the pixel art crisp
             "blocker": pygame.transform.scale(paddle_top, blocker_size),
-            "paddle": load(PATHS.IMAGE_PATH_PADDLE),
+            "paddle": fit(PATHS.IMAGE_PATH_PADDLE, cls.PADDLE_SIZE),
             "heart": pygame.transform.smoothscale(load(PATHS.IMAGE_PATH_HEART), heart_size),
             "heart_empty": pygame.transform.smoothscale(
                 load(PATHS.IMAGE_PATH_HEART_EMPTY), heart_size),
@@ -224,11 +234,11 @@ class Pong(Scene):
         self.paddle_w = self.images["paddle"].get_width()
         self.enemy_w = self.images["paddle_top"].get_width()
 
-        self.paddle_y = self.FIELD_BOTTOM - self.images["paddle"].get_height() - 10
+        self.paddle_y = self.FIELD_BOTTOM - self.images["paddle"].get_height() - self.PADDLE_INSET
         self.paddle_min_x = self.FIELD_LEFT
         self.paddle_max_x = self.FIELD_RIGHT - self.paddle_w
 
-        self.enemy_y = self.FIELD_TOP + 5
+        self.enemy_y = self.FIELD_TOP + self.PADDLE_INSET
         self.enemy_bottom = self.enemy_y + self.images["paddle_top"].get_height()
         self.enemy = Enemy(x=0, face_y=self.enemy_bottom, width=self.enemy_w,
                            left=self.FIELD_LEFT, right=self.FIELD_RIGHT)
@@ -934,9 +944,8 @@ class Pong(Scene):
         value = "??" if self.level == levels.SECRET_LEVEL else f"{self.level:02d}"
         self._draw_hud_column(screen, f"{t('game.hud_level')} {value}")
 
-        red = UI.COLORS.get("RED", (200, 40, 40))
         score = self._text("score", f"{self.goals_player}  |  {self.goals_enemy}",
-                           self.font_score, red)
+                           self.font_score, UI.COLORS["WHITE"])
         screen.blit(score, score.get_rect(center=self.hud_pos["score"]))
 
         for button in self.hud_buttons:

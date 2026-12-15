@@ -8,7 +8,8 @@ import pygame
 
 from core import scene
 from game import pong
-from config import PATHS, UI, GAME
+from config import FONTS, PATHS, UI, GAME
+from utils.i18n import t
 
 
 class LoadingScreen(scene.Scene):
@@ -42,6 +43,9 @@ class LoadingScreen(scene.Scene):
         self.loader = None
         self.loaded_scene = None
         self.start_ticks = 0
+
+        font = pygame.font.Font(str(PATHS.FONT_PATH_ARCADE), FONTS.MEDIUM)
+        self.text = font.render(t("loading.text"), True, UI.COLORS["WHITE"])
 
     def on_enter(self):
         """Prepare the game's step-loader generator."""
@@ -91,3 +95,5 @@ class LoadingScreen(scene.Scene):
         if fill_width > 0:
             fill_rect = pygame.Rect(bar_x, self.BAR_Y, fill_width, self.BAR_HEIGHT)
             pygame.draw.rect(screen, UI.COLORS["YELLOW"], fill_rect, border_radius=4)
+
+        screen.blit(self.text, self.text.get_rect(midbottom=(GAME.SCREEN_WIDTH // 2, self.BAR_Y - 16)))

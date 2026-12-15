@@ -13,9 +13,9 @@
     "edge_title": "¿AÚN NO PUEDES GANAR?",
     "edge_text": "Prueba haciendo que la pelota golpee en la orilla de la raqueta. ¿Ves que sí funciona?",
     "survival_title": "MODO SUPERVIVENCIA",
-    "survival_text": "¿Dónde está el enemigo? No importa, devuelve todas las pelotas, más es mejor. Si la pelota roja escapa, pierdes una vida; mantente alerta porque no siempre se queda en el mismo lugar.",
+    "survival_text": "¿Dónde está el enemigo? No importa, devuelve tantas pelotas como puedas, más es mejor. Si la roja escapa, pierdes. Ey, ¿a dónde fue?",
     "controls_title": "CONTROLES",
-    "controls_text": "Puedes usar el teclado, el mouse o tu mano frente a la cámara para mover la raqueta.",
+    "controls_text": "Puedes usar el teclado, el mouse o tu mano frente a la cámara para mover la raqueta. Eso suena divertido, ¿no?",
     "keys_title": "TECLAS",
     "keys_text": "Pausa la partida cuando quieras y vuelve al menú en cualquier momento.",
     "space": "ESPACIO",
@@ -31,7 +31,7 @@
       "sfx": "EFECTOS DE SONIDO",  "fonts": "TIPOGRAFÍA",
       "built_with": "HECHO CON",  "thanks": "♥"
     },
-    "thanks_text": "¡Gracias por jugar!"
+    "thanks_text": "¡GRACIAS POR JUGAR!"
   },
   "game": {
     "score": "Puntos: {points}",
@@ -45,17 +45,13 @@
     "retry": "REINTENTAR",
     "continue": "CONTINUAR",
     "victory": "¡GANASTE!",
-    
-    "pause_hint": "PULSA ESPACIO PARA CONTINUAR",
+    "pause_hint": "TOCA O PULSA ESPACIO PARA CONTINUAR",
     "control_hint": "CONTROL: {mode}",
-
     "no_camera": "SIN CÁMARA: SE USA EL MOUSE",
-
     "level_title": "NIVEL {n}",
-
-    "secret_level": "𐌍ጎᕓቹ𐌋 𐌍ዐ ቹ𐌍ርꝊክ𐌕ዪ𐌀ጋꝊ",
-    "secret_found": "¡SECRETO!",
-    "secret_unlocked": "DESBLOQUEASTE EL NIVEL SECRETO",
+    "secret_level": "ИЇѴΞŁ И◊ ΞИҪ◊ИҬЯΔ∂◊",
+    "secret_found": "¡¿GANASTE?!",
+    "secret_unlocked": "ESTO ES NUEVO...",
     "secret_hint": "PISTA: GANA TODO SIN REINTENTAR"
   },
   "loading": {
@@ -68,53 +64,53 @@
   },
   "language_name": "Español",
   "settings": {
-    "title": "CONFIGURACION",
+    "title": "CONFIGURACIÓN",
     "volume": "VOLUMEN",
     "language": "IDIOMA",
     "fullscreen": "PANTALLA COMPLETA",
     "difficulty": "DIFICULTAD",
-    "control": "CONTROL", 
+    "control": "CONTROL",
     "camera_invert": "INVERTIR CÁMARA"
   },
-  "control":  { 
-    "camera": "CÁMARA", 
-    "mouse": "MOUSE", 
-    "keyboard": "TECLADO" 
+  "control": {
+    "camera": "CÁMARA",
+    "mouse": "MOUSE",
+    "keyboard": "TECLADO"
   },
   "highscores": {
     "title": "MEJORES PUNTAJES",
-    "empty": "AUN NO HAY RECORDS",
+    "empty": "NADA POR AQUÍ",
     "level_short": "NV",
     "your_score": "TU PUNTAJE: {points}"
   },
   "name_entry": {
-    "title": "NUEVO RECORD",
+    "title": "NUEVO RÉCORD",
     "score": "PUNTAJE: {points}",
-    "hint": "TOCA LAS FLECHAS O USA EL TECLADO", 
+    "hint": "TOCA LAS FLECHAS O USA EL TECLADO",
     "save": "GUARDAR"
   },
   "difficulty": {
-    "easy": "FACIL",
+    "easy": "FÁCIL",
     "normal": "NORMAL",
-    "hard": "DIFICIL"
+    "hard": "DIFÍCIL"
   },
   "levels": {
-    "warmup": "CALENTAMIENTO",
-    "asteroids": "ASTEROIDES",
-    "double": "DOBLE PELOTA",
-    "storm": "TORMENTA",
-    "chaos": "CAOS TOTAL",
-    "secret": "DOBLE DEFENSA"
+    "warmup": "BIENVENIDO AL ESPACIO",
+    "asteroids": "TAMBIÉN TENEMOS ASTEROIDES",
+    "double": "VEO DOBLE",
+    "storm": "SE AVECINA TORMENTA",
+    "chaos": "SOLO QUEDA CAOS",
+    "secret": "ИЇѴΞŁ И◊ ΞИҪ◊ИҬЯΔ∂◊"
   },
   "modes": {
-      "title": "MODO DE JUEGO",
-      "campaign": "NIVELES",
-      "campaign_hint": "5 NIVELES CONTRA UN RIVAL",
-      "survival": "SUPERVIVENCIA",
-      "survival_hint": "SIN RIVAL: SOLO LA PELOTA ROJA QUITA VIDAS"
-    },
-    "survival": {
-      "banner_hint": "SOLO LA ROJA QUITA VIDAS",
-      "result": "PUNTOS {points}   TIEMPO {time}"
-    }
+    "title": "— ELIGE EL MODO DE JUEGO —",
+    "campaign": "CLÁSICO",
+    "campaign_hint": "INTENTA VENCER AL ENEMIGO.",
+    "survival": "SUPERVIVENCIA",
+    "survival_hint": "DEVUELVE TANTAS PELOTAS COMO PUEDAS. NO PIERDAS DE VISTA LA ROJA."
+  },
+  "survival": {
+    "banner_hint": "¿A VER CUÁNTO TIEMPO DURAS?",
+    "result": "PUNTOS {points}   TIEMPO {time}"
+  }
 }

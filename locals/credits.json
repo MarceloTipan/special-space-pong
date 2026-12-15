@@ -10,8 +10,9 @@
         "",
 
         { "i18n": "credits.roles.music", "title": true },
+        "\"Así es el espacio\" - Marcelo Tipán",
         "\"<Your song>\" - Marcelo Tipán",
-        "\"<Song title>\" - <Author>",
+        "\"<Song title>\" - <Author> (CC BY 4.0)",
         "CC BY 4.0",
         "",
 
@@ -25,7 +26,7 @@
         "",
 
         { "i18n": "credits.roles.built_with", "title": true },
-        "Python / pygame / OpenCV / NumPy",
+        "Python / pygame-ce / OpenCV / NumPy / pygbag",
         "",
 
         { "i18n": "credits.roles.thanks", "title": true },
