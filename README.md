@@ -35,7 +35,7 @@ ngrok http 8080 (error)
 # ...Actions/CI/CD/Run Workflow btn/main
 
 # generar release
-
+# desde main
 git checkout main
 git pull
 git tag v1.0.0

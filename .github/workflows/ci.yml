@@ -105,7 +105,7 @@ jobs:
         # at the same relative paths the game looks for them
         shell: pwsh
         run: |
-          $data = @("--add-data", "assets;assets", "--add-data", "utils/locales;utils/locales")
+          $data = @("--add-data", "assets;assets", "--add-data", "locals;locals")
           if (Test-Path credits.json) { $data += @("--add-data", "credits.json;.") }
           if (Test-Path data) { $data += @("--add-data", "data;data") }
           # Your own icon for the .exe file, if there is one
