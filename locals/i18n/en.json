@@ -56,7 +56,9 @@
     "secret_level": "ŁΞѴΞŁ И◊Ҭ Ғ◊ЦИ∂",
     "secret_found": "YOU WON?!",
     "secret_unlocked": "THIS IS NEW...",
-    "secret_hint": "HINT: WIN IT ALL WITHOUT RETRYING"
+    "secret_hint": "HINT: WIN IT ALL WITHOUT RETRYING",
+    "golden_goal": "OHKO",
+    "golden_goal_hint": "LET'S SEE IF YOU'RE UP TO IT"
   },
   "loading": {
     "text": "LOADING . . ."

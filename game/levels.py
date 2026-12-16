@@ -27,6 +27,9 @@ class Level:
             (px/s); 0 for none.
         obstacle_speed: Top drift speed of the asteroids (px/s); 0 keeps
             them still. Each one drifts at 50-100% of it.
+        time_limit: Seconds on the clock; 0 for a level won by goals. A
+            timed level has no hearts: when time runs out, whoever scored
+            more wins, and a tie goes to a golden goal (the next one wins).
     """
 
     key: str
@@ -39,6 +42,7 @@ class Level:
     miss_hard: float
     blocker_speed: float = 0
     obstacle_speed: float = 0
+    time_limit: float = 0
 
 
 #: The five levels of the campaign. Each one adds something new, and the
@@ -57,9 +61,9 @@ CAMPAIGN = (
 )
 
 #: Unlocked by winning the campaign without retrying any level.
-SECRET = Level("secret", ball_speed=380, balls=2, obstacles=3, goals=5,
-               enemy_speed=600, miss_easy=0.03, miss_hard=0.50, blocker_speed=230,
-               obstacle_speed=55)
+SECRET = Level("secret", ball_speed=380, balls=2, obstacles=3, goals=0,
+               enemy_speed=600, miss_easy=0.03, miss_hard=0.50, blocker_speed=400,
+               obstacle_speed=55, time_limit=60)
 
 SECRET_LEVEL = len(CAMPAIGN) + 1   #: level number of the secret level
 

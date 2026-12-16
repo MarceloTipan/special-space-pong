@@ -121,12 +121,56 @@ def test_the_enemy_returns_to_the_center_when_nothing_comes():
 
 # --- Blocker ---
 
-def test_the_blocker_patrols_from_wall_to_wall():
+def make_pair(seed=1):
+    """An enemy at the top and its blocker teammate in midfield, neither missing."""
+    enemy = make_enemy(miss_easy=0.0, miss_hard=0.0, seed=seed)
     blocker = Blocker(y=300, width=80, height=12, left=LEFT, right=RIGHT,
-                      speed=400, rng=random.Random(1))
-    xs = []
-    for _ in range(600):
-        blocker.update(1 / 60)
-        xs.append(blocker.x)
-    assert min(xs) == LEFT
-    assert max(xs) == RIGHT - 80
+                      speed=400, partner=enemy, rng=random.Random(seed))
+    blocker.configure_misses(0.0, 0.0)
+    return enemy, blocker
+
+
+def run_pair(enemy, blocker, balls, frames=240):
+    """Move the balls and both paddles; stops when a ball reaches the blocker's face."""
+    for _ in range(frames):
+        blocker.update(1 / 60, balls)
+        enemy.update(1 / 60, balls)
+        for ball in balls:
+            ball.move(1 / 60)
+        if any(ball.y <= blocker.bottom for ball in balls):
+            return
+
+
+def test_the_blocker_leaves_to_the_enemy_a_shot_it_can_reach():
+    enemy, blocker = make_pair()
+    enemy.x = 600 - PADDLE / 2                     # the enemy is waiting right there
+    ball = make_ball(600, 700, 0, -200)            # a straight shot to the enemy
+    blocker.x = LEFT                               # the blocker starts on the far side
+    run_pair(enemy, blocker, [ball], frames=60)
+    assert enemy.target([ball]) is ball
+    assert blocker.center < 400                    # it didn't go after the enemy's ball
+
+
+def test_the_blocker_covers_a_shot_the_enemy_cannot_reach():
+    enemy, blocker = make_pair()
+    enemy.x = LEFT                                 # the enemy is stuck on the left...
+    enemy.speed = 10                               # ...and too slow to get across
+    ball = make_ball(650, 700, 0, -250)            # a shot down the right side
+    run_pair(enemy, blocker, [ball])
+    assert abs(blocker.center - ball.cx) < (blocker.width + BALL) / 2   # it got there
+
+
+def test_the_blocker_covers_the_side_opposite_the_enemy_when_idle():
+    enemy, blocker = make_pair()
+    enemy.x = LEFT                                 # the enemy on the left
+    enemy.speed = 0
+    run_pair(enemy, blocker, [], frames=600)
+    assert blocker.center > (LEFT + RIGHT) / 2     # it waits on the right
+
+
+def test_the_blocker_misses_some_shots_on_purpose():
+    enemy = make_enemy(miss_easy=0.0, miss_hard=0.0)
+    blocker = Blocker(y=300, width=80, height=12, left=LEFT, right=RIGHT,
+                      speed=400, partner=None, rng=random.Random(3))
+    blocker.configure_misses(0.5, 0.5)
+    assert blocker.miss_easy == pytest.approx(0.5 * Blocker.MISS_SCALE)

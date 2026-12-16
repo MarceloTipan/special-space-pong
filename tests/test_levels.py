@@ -21,7 +21,8 @@ def test_campaign_has_five_levels_then_the_secret():
 @pytest.mark.parametrize("level", ALL_LEVELS, ids=lambda level: level.key)
 def test_level_values_are_valid(level):
     assert level.balls >= 1
-    assert level.goals >= 1
+    # A level is won by goals or on the clock, never neither
+    assert level.goals >= 1 or level.time_limit > 0
     assert level.ball_speed > 0 and level.enemy_speed > 0
     assert 0 <= level.miss_easy < level.miss_hard < 1
 
@@ -48,3 +49,8 @@ def test_every_level_has_a_name(path):
         names = json.load(f).get("levels", {})
     missing = [level.key for level in ALL_LEVELS if level.key not in names]
     assert not missing, f"{path.name} has no name for: {missing}"
+
+
+def test_only_the_secret_level_is_timed():
+    assert all(level.time_limit == 0 for level in levels.CAMPAIGN)
+    assert levels.SECRET.time_limit > 0

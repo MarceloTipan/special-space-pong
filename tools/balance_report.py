@@ -110,6 +110,7 @@ def simulate(game, level, shot, seconds, rng):
     """
     game._start_level(level)
     game.goals_to_win = float("inf")   # keep playing: the level never ends
+    game.time_left = float("inf")      # ...not even on the clock (the secret level)
     game.paused = False
 
     enemy_returns = 0
