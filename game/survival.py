@@ -37,6 +37,7 @@ class Pace:
         growth: Speed gained per second played, as a fraction of serve_speed...
         max_scale: ...up to this multiple of it.
         max_balls: Most balls in play at once.
+        obstacle_speed: Top drift speed of the asteroids (px/s); 0 keeps them still.
     """
 
     obstacles: int
@@ -44,12 +45,16 @@ class Pace:
     growth: float
     max_scale: float
     max_balls: int
+    obstacle_speed: float = 0
 
 
 PACES = {
-    "easy": Pace(obstacles=1, serve_speed=270, growth=0.006, max_scale=1.6, max_balls=5),
-    "normal": Pace(obstacles=3, serve_speed=300, growth=0.008, max_scale=1.8, max_balls=6),
-    "hard": Pace(obstacles=4, serve_speed=330, growth=0.010, max_scale=2.0, max_balls=7),
+    "easy": Pace(obstacles=1, serve_speed=270, growth=0.006, max_scale=1.6, max_balls=5,
+                 obstacle_speed=30),
+    "normal": Pace(obstacles=3, serve_speed=300, growth=0.008, max_scale=1.8, max_balls=6,
+                   obstacle_speed=45),
+    "hard": Pace(obstacles=4, serve_speed=330, growth=0.010, max_scale=2.0, max_balls=7,
+                 obstacle_speed=60),
 }
 
 # --- Rules shared by every difficulty (module level, so tests and tuning can reach them) ---
@@ -124,7 +129,7 @@ class Survival(Pong):
         self.combo_lost_until = 0
         # A fixed layout per difficulty: every run (and every record) faces the same field
         self.obstacles = self._generate_obstacles(
-            100 + list(PACES).index(difficulty), self.pace.obstacles)
+            100 + list(PACES).index(difficulty), self.pace.obstacles, self.pace.obstacle_speed)
         self.blocker = None
         self.paddle_x = (self.paddle_min_x + self.paddle_max_x) / 2
 
@@ -284,8 +289,7 @@ class Survival(Pong):
         self.banner_time = max(0.0, self.banner_time - dt)
         self.elapsed += dt
         self.starfield.update(dt)
-        for obstacle in self.obstacles:
-            obstacle.update(dt)
+        self._update_obstacles(dt)
         self._update_paddle(dt)
         self._update_balls(dt)
         if self.match_state == self.PLAYING:

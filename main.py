@@ -6,8 +6,15 @@ import pygame
 
 from core import director
 from scenes import menu
-from utils import settings
+from utils import images, settings
 from utils.i18n import set_language
+from utils.runtime import WEB
+
+#: Audio samples the mixer prepares at a time. A bigger buffer adds a little
+#: delay to sounds but survives longer frames without running dry. In the
+#: browser the game and the audio share one thread: a slow frame there means
+#: an audible gap, so it gets the bigger one.
+AUDIO_BUFFER = 2048 if WEB else 1024
 
 
 async def main():
@@ -15,8 +22,11 @@ async def main():
     settings.load()
     set_language(settings.get("language"))
 
+    # Before pygame.init(): 44.1 kHz, 16-bit stereo, like the audio files
+    pygame.mixer.pre_init(44100, -16, 2, AUDIO_BUFFER)
     pygame.init()
     app = director.Director()
+    images.preload()   # decode every background now, before the music starts
     app.change_scene(menu.Menu(app))
     await app.loop()
     pygame.quit()

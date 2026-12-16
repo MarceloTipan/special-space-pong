@@ -14,6 +14,7 @@ import pygame
 from core import scene
 from ui import TextButton
 from utils import highscores
+from utils import images
 from utils.i18n import t
 from utils.text import render_fit
 from config import FONTS, PATHS, UI, GAME
@@ -44,10 +45,7 @@ class NameEntry(scene.Scene):
         self.mode = mode
         self.details = details
 
-        self.background = pygame.transform.scale(
-            pygame.image.load(PATHS.IMAGE_PATH_MENU).convert(),
-            GAME.SCREEN_SIZE,
-        )
+        self.background = images.background(PATHS.IMAGE_PATH_MENU)
 
         # Selector state: indices into ALPHABET and the active position
         self.letters = [0, 0, 0]     # "AAA"

@@ -109,7 +109,12 @@ jobs:
           if (Test-Path credits.json) { $data += @("--add-data", "credits.json;.") }
           if (Test-Path data) { $data += @("--add-data", "data;data") }
           # Your own icon for the .exe file, if there is one
-          if (Test-Path assets/images/icon.ico) { $data += @("--icon", "assets/images/icon.ico") }
+          if (Test-Path assets/images/icon.ico) {
+            Write-Host "Using the custom icon assets/images/icon.ico"
+            $data += @("--icon", "assets/images/icon.ico")
+          } else {
+            Write-Host "No assets/images/icon.ico: the .exe keeps PyInstaller's default icon"
+          }
           pyinstaller --noconfirm --windowed --name SpecialSpacePong `
             --collect-submodules scenes --collect-submodules game --collect-submodules ui `
             @data main.py
