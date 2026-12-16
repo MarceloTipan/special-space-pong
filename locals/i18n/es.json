@@ -52,7 +52,9 @@
     "secret_level": "ИЇѴΞŁ И◊ ΞИҪ◊ИҬЯΔ∂◊",
     "secret_found": "¡¿GANASTE?!",
     "secret_unlocked": "ESTO ES NUEVO...",
-    "secret_hint": "PISTA: GANA TODO SIN REINTENTAR"
+    "secret_hint": "PISTA: GANA TODO SIN REINTENTAR",
+    "golden_goal": "OHKO",
+    "golden_goal_hint": "VEAMOS SI ERES CAPAZ"
   },
   "loading": {
     "text": "CARGANDO . . ."

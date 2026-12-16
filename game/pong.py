@@ -356,6 +356,9 @@ class Pong(Scene):
         self.config = levels.get(self.level)
         self.lives = self.lives_start
         self.goals_to_win = self.config.goals
+        self.timed = self.config.time_limit > 0
+        self.time_left = self.config.time_limit
+        self.golden_goal = False
         self.goals_player = 0
         self.goals_enemy = 0
         self.blink_until = 0
@@ -372,7 +375,9 @@ class Pong(Scene):
                 y=self.blocker_y, width=self.images["blocker"].get_width(),
                 height=self.images["blocker"].get_height(),
                 left=self.FIELD_LEFT, right=self.FIELD_RIGHT,
-                speed=self.config.blocker_speed)
+                speed=self.config.blocker_speed, partner=self.enemy)
+            self.blocker.configure_misses(self.config.miss_easy * scale,
+                                          self.config.miss_hard * scale)
 
         self.obstacles = self._generate_obstacles(self.level, self.config.obstacles,
                                                   self.config.obstacle_speed)
@@ -405,7 +410,10 @@ class Pong(Scene):
 
     def _win_level(self):
         """The level is won: heart bonus, then the next step of the campaign."""
-        self.points += self.lives * self.HEART_BONUS
+        if self.timed:   # no hearts on the clock: the bonus is the winning margin
+            self.points += max(1, self.goals_player - self.goals_enemy) * self.HEART_BONUS
+        else:
+            self.points += self.lives * self.HEART_BONUS
         last = len(levels.CAMPAIGN)
         if self.level == last and not self.retried:
             self.match_state = self.SECRET_FOUND
@@ -481,20 +489,32 @@ class Pong(Scene):
         self.points += self.GOAL_POINTS
         self.audio.play_goal()
 
-        if self.goals_player >= self.goals_to_win:
+        if self.timed:
+            won = self.golden_goal   # on the clock, only a golden goal ends it
+        else:
+            won = self.goals_player >= self.goals_to_win
+        if won:
             self._win_level()
         else:
             self._refill_balls()
 
     def _lose_life(self, ball):
-        """The player missed: lose a heart; with none left the level is lost."""
+        """The player missed: lose a heart; with none left the level is lost.
+
+        On the clock there are no hearts: it is just a goal for the enemy
+        (and during a golden goal, the end).
+        """
         self.balls.remove(ball)
-        self.lives -= 1
         self.goals_enemy += 1
         self.audio.play_error()
-        self.blink_until = pygame.time.get_ticks() + self.HEART_BLINK_MS
+        if self.timed:
+            lost = self.golden_goal
+        else:
+            self.lives -= 1
+            self.blink_until = pygame.time.get_ticks() + self.HEART_BLINK_MS
+            lost = self.lives <= 0
 
-        if self.lives <= 0:
+        if lost:
             self.match_state = self.LEVEL_LOST
             self.paused = True
         else:
@@ -732,6 +752,8 @@ class Pong(Scene):
             # An asteroid bounce can't be predicted: the enemy has to read
             # (and react to) the new course
             self.enemy.forget(ball)
+            if self.blocker is not None:
+                self.blocker.forget(ball)
             self.audio.play("hit_obstacle")
             break   # one bounce per frame is enough
 
@@ -788,10 +810,33 @@ class Pong(Scene):
         self.starfield.update(dt)
         self._update_obstacles(dt)
         if self.blocker is not None:
-            self.blocker.update(dt)
+            self.blocker.update(dt, self.balls)
         self._update_paddle(dt)
         self.enemy.update(dt, self.balls)
         self._update_balls(dt)
+        if self.timed and self.match_state == self.PLAYING:
+            self._update_clock(dt)
+
+    def _update_clock(self, dt):
+        """Run the clock of a timed level; at zero the score decides."""
+        if self.golden_goal:
+            return
+        self.time_left = max(0.0, self.time_left - dt)
+        if self.time_left > 0:
+            return
+        if self.goals_player > self.goals_enemy:
+            self._win_level()
+        elif self.goals_player < self.goals_enemy:
+            self.audio.play_error()
+            self.match_state = self.LEVEL_LOST
+            self.paused = True
+        else:
+            # A tie: play on, the next goal wins
+            self.golden_goal = True
+            self.banner_title = self._title(t("game.golden_goal"), UI.COLORS["YELLOW"])
+            self.banner_name = render_fit(self.font_path, FONTS.LARGE, t("game.golden_goal_hint"),
+                                          UI.COLORS["WHITE"], self.TITLE_MAX_WIDTH)
+            self.banner_time = self.BANNER_TIME
 
     def on_draw(self, screen):
         screen.blit(self.images["background"], (0, 0))
@@ -955,8 +1000,11 @@ class Pong(Scene):
             return self.images["heart"] if phase % 2 else self.images["heart_empty"]
         return self.images["heart"] if index < self.lives else self.images["heart_empty"]
 
-    def _draw_hud_column(self, screen, label):
+    def _draw_hud_column(self, screen, label, clock=None):
         """Left column of the HUD: a label, the hearts and the points.
+
+        Args:
+            clock: Text drawn in place of the hearts (a timed level's clock).
 
         Returns:
             The points' rect, so a subclass can place something next to them.
@@ -967,8 +1015,17 @@ class Pong(Scene):
             screen.blit(text, text.get_rect(midleft=self.hud_pos["label"]))
 
         hx, hy = self.hud_pos["hearts"]
-        for i in range(self.lives_start):
-            screen.blit(self._heart_image(i), (hx + i * (self.HEART_SIZE + self.HEART_GAP), hy))
+        if clock is not None:
+            # Yellow in a golden goal, and in the last 10 seconds
+            urgent = self.golden_goal or self.time_left <= 10
+            color = UI.COLORS["YELLOW"] if urgent else white
+            text = self._text("clock", clock, self.font_hud, color)
+            if urgent and (pygame.time.get_ticks() // 400) % 2:
+                text = self._text("clock_dim", clock, self.font_hud, UI.COLORS["GRAY"])
+            screen.blit(text, text.get_rect(midleft=(hx, hy + self.HEART_SIZE // 2)))
+        else:
+            for i in range(self.lives_start):
+                screen.blit(self._heart_image(i), (hx + i * (self.HEART_SIZE + self.HEART_GAP), hy))
 
         points = self._text("points", f"{self.points:04d}", self.font_hud, white)
         rect = points.get_rect(midleft=self.hud_pos["points"])
@@ -977,7 +1034,11 @@ class Pong(Scene):
 
     def _draw_hud(self, screen):
         value = "??" if self.level == levels.SECRET_LEVEL else f"{self.level:02d}"
-        self._draw_hud_column(screen, f"{t('game.hud_level')} {value}")
+        clock = None
+        if self.timed:
+            seconds = math.ceil(self.time_left)
+            clock = f"{seconds // 60:02d}:{seconds % 60:02d}"
+        self._draw_hud_column(screen, f"{t('game.hud_level')} {value}", clock)
 
         score = self._text("score", f"{self.goals_player}  |  {self.goals_enemy}",
                            self.font_score, UI.COLORS["WHITE"])
