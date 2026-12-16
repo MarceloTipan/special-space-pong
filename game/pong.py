@@ -20,11 +20,13 @@ from core import Scene
 from game import levels
 from game.ball import Ball
 from game.enemy import Blocker, Enemy
+from game import obstacle as obstacle_physics
 from game.obstacle import Obstacle
 from game.starfield import Starfield
 from ui import IconButton, TextButton
 from ui.pause_button import PauseButton
 from utils import settings
+from utils import images
 from utils.i18n import t
 from utils.runtime import CAMERA_SUPPORTED
 from utils.text import render_fit
@@ -74,6 +76,9 @@ class Pong(Scene):
     OBSTACLE_GAP = 60            #: min spacing between obstacles and from the serve point
     OBSTACLE_MARGIN_Y = 110      #: obstacle-free band next to each paddle
     MIN_SIDEWAYS = 0.15          #: min horizontal share of a ball leaving an asteroid
+    #: Drifting asteroids head mostly sideways: at most this angle from the
+    #: horizontal, so they cross the field instead of bobbing up and down
+    DRIFT_MAX_ANGLE = 50
 
     # --- Blocker (secret level) ---
     BLOCKER_WIDTH_SCALE = 0.8    #: blocker width relative to the enemy paddle
@@ -148,8 +153,7 @@ class Pong(Scene):
         blocker_size = (int(paddle_top.get_width() * cls.BLOCKER_WIDTH_SCALE),
                         paddle_top.get_height())
         return {
-            "background": pygame.transform.scale(
-                pygame.image.load(PATHS.IMAGE_PATH_GAME).convert(), GAME.SCREEN_SIZE),
+            "background": images.background(PATHS.IMAGE_PATH_GAME),
             "ball": fit(PATHS.IMAGE_PATH_BALL, cls.BALL_SIZE, smooth=True),
             "paddle_top": paddle_top,
             # Plain (nearest-neighbor) scaling keeps the pixel art crisp
@@ -370,7 +374,8 @@ class Pong(Scene):
                 left=self.FIELD_LEFT, right=self.FIELD_RIGHT,
                 speed=self.config.blocker_speed)
 
-        self.obstacles = self._generate_obstacles(self.level, self.config.obstacles)
+        self.obstacles = self._generate_obstacles(self.level, self.config.obstacles,
+                                                  self.config.obstacle_speed)
         self.balls = []
         self._refill_balls(extra_delay=self.LEVEL_INTRO_DELAY)
         self._prepare_banner()
@@ -498,21 +503,40 @@ class Pong(Scene):
     # ------------------------------------------------------------------
     # Obstacles
     # ------------------------------------------------------------------
-    def _generate_obstacles(self, level, count):
+    def _generate_obstacles(self, level, count, speed=0):
         """Seeded procedural placement by rejection sampling.
 
         The same level always produces the same layout (reproducible and
         balanceable): each candidate is drawn at random, then rejected if it
         is too close to the serve point or to another obstacle.
+
+        Args:
+            level: Seed for the layout.
+            count: How many asteroids.
+            speed: Top drift speed (px/s); 0 for still asteroids. They drift
+                inside the same band they are placed in, so they never get
+                in front of a paddle (or of the secret level's blocker).
         """
+        serve_x = GAME.SCREEN_WIDTH / 2
+        serve_y = (self.FIELD_TOP + self.FIELD_BOTTOM) / 2
+        # Drifting asteroids bounce off this square, so a ball is never
+        # served inside one
+        self.serve_area = pygame.Rect(0, 0, self.OBSTACLE_GAP * 2, self.OBSTACLE_GAP * 2)
+        self.serve_area.center = (int(serve_x), int(serve_y))
         if count == 0:
             return []
 
         rng = random.Random(1000 + level)   # seed derived from the level
         zone_top = self.enemy_bottom + self.OBSTACLE_MARGIN_Y
         zone_bottom = self.paddle_y - self.OBSTACLE_MARGIN_Y
-        serve_x = GAME.SCREEN_WIDTH / 2
-        serve_y = (self.FIELD_TOP + self.FIELD_BOTTOM) / 2
+        blocker = getattr(self, "blocker", None)
+        if blocker is not None:   # the secret level: stay below the blocker
+            zone_top = max(zone_top, int(blocker.bottom) + self.OBSTACLE_GAP)
+        bounds = pygame.Rect(self.FIELD_LEFT, zone_top,
+                             self.FIELD_RIGHT - self.FIELD_LEFT, zone_bottom - zone_top)
+        # A separate generator for the drift: still layouts stay exactly as
+        # they were tuned in tools/balance_report.py
+        drift_rng = random.Random(2000 + level)
 
         obstacles, rects = [], []
         for _ in range(200):   # bounded attempts, so a crowded layout can't hang
@@ -534,9 +558,21 @@ class Pong(Scene):
             rects.append(candidate)
             # Spin speed, direction and start angle also come from the seeded rng
             spin = rng.choice((-1, 1)) * rng.uniform(12, 30)
+            velocity = (0.0, 0.0)
+            if speed > 0:
+                angle = math.radians(drift_rng.uniform(-self.DRIFT_MAX_ANGLE, self.DRIFT_MAX_ANGLE))
+                drift = speed * drift_rng.uniform(0.5, 1.0) * drift_rng.choice((-1, 1))
+                velocity = (drift * math.cos(angle), drift * math.sin(angle))
             obstacles.append(Obstacle(candidate, self.images.get("asteroid"),
-                                      spin_speed=spin, angle_offset=rng.uniform(0, 360)))
+                                      spin_speed=spin, angle_offset=rng.uniform(0, 360),
+                                      velocity=velocity, bounds=bounds))
         return obstacles
+
+    def _update_obstacles(self, dt):
+        """Spin every asteroid and move the drifting ones."""
+        for obstacle in self.obstacles:
+            obstacle.update(dt)
+        obstacle_physics.separate(self.obstacles, keep_out=(self.serve_area,))
 
     # ------------------------------------------------------------------
     # Physics
@@ -750,8 +786,7 @@ class Pong(Scene):
         dt = min(self.director.dt, self.MAX_DT)
         self.banner_time = max(0.0, self.banner_time - dt)
         self.starfield.update(dt)
-        for obstacle in self.obstacles:
-            obstacle.update(dt)
+        self._update_obstacles(dt)
         if self.blocker is not None:
             self.blocker.update(dt)
         self._update_paddle(dt)

@@ -14,6 +14,7 @@ from ui import TextButton
 from ui.icon_button import IconButton
 from config import FONTS, PATHS, UI, GAME
 from utils.i18n import t
+from utils import images
 from utils.runtime import WEB
 
 
@@ -32,10 +33,7 @@ class Menu(Scene):
         director.status = GAME.STATUS_MENU
 
         # Background loaded and scaled once (not every frame)
-        self.background = pygame.transform.scale(
-            pygame.image.load(PATHS.IMAGE_PATH_MENU).convert(),
-            GAME.SCREEN_SIZE,
-        )
+        self.background = images.background(PATHS.IMAGE_PATH_MENU)
 
         self.audio = director.audio
         font_config = (str(PATHS.FONT_PATH_ARCADE), self.BUTTON_FONT_SIZE)

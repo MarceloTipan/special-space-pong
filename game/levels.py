@@ -25,6 +25,8 @@ class Level:
             are interpolated, and fast rallies add a little (see Enemy).
         blocker_speed: Speed of a second enemy paddle patrolling midfield
             (px/s); 0 for none.
+        obstacle_speed: Top drift speed of the asteroids (px/s); 0 keeps
+            them still. Each one drifts at 50-100% of it.
     """
 
     key: str
@@ -36,6 +38,7 @@ class Level:
     miss_easy: float
     miss_hard: float
     blocker_speed: float = 0
+    obstacle_speed: float = 0
 
 
 #: The five levels of the campaign. Each one adds something new, and the
@@ -54,8 +57,9 @@ CAMPAIGN = (
 )
 
 #: Unlocked by winning the campaign without retrying any level.
-SECRET = Level("secret", ball_speed=380, balls=2, obstacles=0, goals=5,
-               enemy_speed=600, miss_easy=0.03, miss_hard=0.50, blocker_speed=230)
+SECRET = Level("secret", ball_speed=380, balls=2, obstacles=3, goals=5,
+               enemy_speed=600, miss_easy=0.03, miss_hard=0.50, blocker_speed=230,
+               obstacle_speed=55)
 
 SECRET_LEVEL = len(CAMPAIGN) + 1   #: level number of the secret level
 

@@ -10,6 +10,7 @@ from core import scene
 from game import pong
 from config import FONTS, PATHS, UI, GAME
 from utils.i18n import t
+from utils import images
 
 
 class LoadingScreen(scene.Scene):
@@ -33,10 +34,7 @@ class LoadingScreen(scene.Scene):
         self.scene_class = scene_class or pong.Pong
 
         # Background loaded and scaled once
-        self.background = pygame.transform.scale(
-            pygame.image.load(PATHS.IMAGE_PATH_LOADING).convert(),
-            GAME.SCREEN_SIZE,
-        )
+        self.background = images.background(PATHS.IMAGE_PATH_LOADING)
 
         self.progress = 0.0
         self.real_progress = 0.0

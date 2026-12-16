@@ -10,6 +10,7 @@ import pygame
 from core import Scene
 from ui import TextButton
 from utils.i18n import t
+from utils import images
 from config import FONTS, PATHS, UI, GAME
 
 
@@ -25,10 +26,7 @@ class StaticScreen(Scene):
         director.status = self.STATUS
 
         # Background loaded and scaled once (not every frame)
-        self.background = pygame.transform.scale(
-            pygame.image.load(self.BACKGROUND_PATH).convert(),
-            GAME.SCREEN_SIZE,
-        )
+        self.background = images.background(self.BACKGROUND_PATH)
 
         self.audio = director.audio
         self.font_config = (str(PATHS.FONT_PATH_ARCADE), FONTS.LARGE)

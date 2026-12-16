@@ -43,6 +43,16 @@ git push origin v1.0.0
 # Note
 # v1.1.0 (funciones nuevas) o v1.0.1 (solo arreglos)
 
-# test
+git checkout main
+git pull
+git tag -d v1.1.0                    # borra el tag en tu PC
+git push origin --delete v1.1.0      # borra el tag en GitHub
+git tag v1.1.0                       # lo crea en el último commit de main
+git push origin v1.1.0               # dispara el workflow otra vez
 
+# Generar GIFs
+pip install -r requirements-dev.txt
+python tools/record_demos.py
+
+# test
 python -m pytest
